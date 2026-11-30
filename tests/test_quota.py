@@ -114,7 +114,7 @@ def test_router_vertex_needs_no_hf_token(fakes, monkeypatch):
     monkeypatch.setattr(
         router,
         "vertex_critique",
-        lambda *args: Critique(
+        lambda image_path, aspect, temperature, top_p: Critique(
             score=70, evaluation="- tip", model_name="gemini", route="Vertex AI"
         ),
     )

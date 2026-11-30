@@ -54,7 +54,7 @@ def score_artwork(
     try:
         if use_vertex:
             result = tracked_critique(
-                "vertex", vertex_critique, image_path, aspect, temperature, top_p, token
+                "vertex", vertex_critique, image_path, aspect, temperature, top_p
             )
         else:
             result = tracked_critique(
