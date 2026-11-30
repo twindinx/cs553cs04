@@ -49,7 +49,7 @@ jobs:
       
       - uses: google-github-actions/setup-gcloud@v3
 
-      - names: Deploy the new image
+      - name: Deploy the new image
         run: |
           gcloud run deploy "$SERVICE" --image "$IMAGE:${{ github.sha }}" --region "$REGION" --quiet
           echo "Live at: $(gcloud run services describe "$SERVICE" --region "$REGION" --format 'value(status.url)')"
