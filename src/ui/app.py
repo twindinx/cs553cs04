@@ -1,9 +1,25 @@
+import os
 import gradio as gr
-from src.config.settings import ASPECTS, REMOTE_MODEL
+from src.config.settings import ASPECTS, REMOTE_MODEL, REMOTE_LIMIT_PER_IP
+from src.models.vertex_model import VERTEX_MODEL
 from src.utils.formatting import preview_upload
 from src.services.router import score_artwork
 from gradio.themes import Soft
 from src.utils.where import running_on
+
+
+def model_note():
+    # name the model that serves the critiques
+    # the router uses Vertex AI when INFERENCE_PROVIDER=vertex
+    if os.environ.get("INFERENCE_PROVIDER") == "vertex":
+        return (
+            f"Model: {VERTEX_MODEL} on Google Vertex AI. \n"
+            f"Daily limit: {REMOTE_LIMIT_PER_IP} critiques per day."
+        )
+    return (
+        f"Remote model: {REMOTE_MODEL} - a general vision LLM. \n"
+        f"Remote model daily limit: {REMOTE_LIMIT_PER_IP} critiques per day."
+    )
 
 
 def clear_workspace():
@@ -75,11 +91,7 @@ with gr.Blocks(title="Photo Critique") as demo:
             step=0.05,
         )
         gr.Markdown("### Model notes")
-        gr.Markdown(
-            f"Remote model: {REMOTE_MODEL} - a general vision LLM. \n"
-            "Remote model daily limit: 20 critiques per day.",
-            elem_id="model-note",
-        )
+        gr.Markdown(model_note(), elem_id="model-note")
 
     gr.Markdown("# 📸 Photo Critique", elem_id="app-title")
     gr.Markdown(
