@@ -1,5 +1,5 @@
-# On every push to main: run the tests, build the docker image, and push to dockerhub
-# and point Cloud Run service to the new image
+# On every push to main: run the tests, build the docker image, push it to dockerhub
+# and to Google's Artifact Registry, and point Cloud Run service to the new image.
 
 name: Test, Build, and Deploy to Cloud Run
 
@@ -10,6 +10,7 @@ on:
 
 env:
   IMAGE: docker.io/${{ vars.DOCKERHUB_USERNAME }}/photo-critic
+  GCP_IMAGE: us-central1-docker.pkg.dev/cs553cs04/photo-critic/photo-critic
   SERVICE: photo-critic
   REGION: us-central1
 
@@ -32,7 +33,14 @@ jobs:
         with:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-        
+
+      - name: Log in to Artifact Registry
+        uses: docker/login-action@v4
+        with:
+          registry: us-central1-docker.pkg.dev
+          username: _json_key
+          password: ${{ secrets.GCP_SA_KEY }}
+
       - name: Build and push Docker image
         uses: docker/build-push-action@v7
         with:
@@ -40,7 +48,9 @@ jobs:
           platforms: linux/amd64
           provenance: false
           push: true
-          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.GCP_IMAGE }}:${{ github.sha }}
 
       - name: Log in to Google Cloud
         uses: google-github-actions/auth@v3
@@ -51,6 +61,6 @@ jobs:
 
       - name: Deploy the new image
         run: |
-          gcloud run deploy "$SERVICE" --image "$IMAGE:${{ github.sha }}" --region "$REGION" --quiet
+          gcloud run deploy "$SERVICE" --image "$GCP_IMAGE:${{ github.sha }}" --region "$REGION" --quiet
           URL=$(gcloud run services describe "$SERVICE" --region "$REGION" --format 'value(status.url)')
           echo "::notice title=Live at::$URL"
