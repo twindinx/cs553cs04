@@ -106,3 +106,16 @@ def test_router_quota_per_visitor_behind_proxy(fakes):
     for _ in range(3):
         via_proxy("203.0.113.7")
     assert "Remote" in via_proxy("198.51.100.4")
+
+
+def test_router_vertex_needs_no_hf_token(fakes, monkeypatch):
+    monkeypatch.setenv("INFERENCE_PROVIDER", "vertex")
+    monkeypatch.setattr(router, "get_token", lambda: None)
+    monkeypatch.setattr(
+        router,
+        "vertex_critique",
+        lambda *args: Critique(
+            score=70, evaluation="- tip", model_name="gemini", route="Vertex AI"
+        ),
+    )
+    assert "Vertex AI" in visit("1.1.1.1")

@@ -10,6 +10,7 @@ from src.models.remote_model import remote_critique
 from src.services.quota import try_use_remote
 from src.monitoring.metrics import IMAGE_BYTES, REQUESTS
 from src.services.tracking import tracked_critique, client_ip
+from src.models.vertex_model import vertex_critique
 
 logger = logging.getLogger(__name__)
 
@@ -30,10 +31,13 @@ def score_artwork(
     # record the size of the uploaded image in bytes
     IMAGE_BYTES.observe(os.path.getsize(image_path))
 
+    # add Gemini 3.8 critique from Vertex AI when INFERENCE_PROVIDER=vertex
+    use_vertex = os.environ.get("INFERENCE_PROVIDER") == "vertex"
+
     # check if token available
     # use our team token
     token = get_token()
-    if not token:
+    if not token and not use_vertex:
         REQUESTS.labels(model="remote", outcome="no_token").inc()
         raise gr.Error(
             "This server has no HF_TOKEN set. It cannot reach the remote model."
@@ -48,9 +52,14 @@ def score_artwork(
         )
 
     try:
-        result = tracked_critique(
-            "remote", remote_critique, image_path, aspect, temperature, top_p, token
-        )
+        if use_vertex:
+            result = tracked_critique(
+                "vertex", vertex_critique, image_path, aspect, temperature, top_p, token
+            )
+        else:
+            result = tracked_critique(
+                "remote", remote_critique, image_path, aspect, temperature, top_p, token
+            )
     except Exception as error:
         logger.exception("Critique failed")
         raise gr.Error(f"The model could not score this photo: {error}") from error
