@@ -85,7 +85,7 @@ with gr.Blocks(title="Photo Critique") as demo:
     gr.Markdown(
         "Welcome to our photo critique app. "
         "Upload a photo and receive an aesthetic score out of 100, plus concrete suggestions for improving it.  \n"
-        f"*Severved from {running_on()}.*",
+        f"*Served from {running_on()}.*",
         elem_id="app-subtitle",
     )
 
