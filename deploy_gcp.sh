@@ -11,6 +11,9 @@ IMAGE="docker.io/${DOCKERHUB_USER}/photo-critic:${TAG:-v1}"
 SERVICE="photo-critic"
 REGION="us-central1"
 
+# turn on required GCP services
+gcloud services enable run.googleapis.com aiplatform.googleapis.com
+
 gcloud run deploy "$SERVICE" \
   --image "$IMAGE" \
   --region "$REGION" \
